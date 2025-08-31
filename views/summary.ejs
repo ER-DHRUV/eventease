@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EventEase - Order Summary</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+    <div class="container">
+        <div class="order-summary">
+            <div class="summary-header">
+                <div class="event-image">🎭</div>
+                <div class="event-name">
+                    <%= event.eventname %>
+                </div>
+                <div class="event-details">
+                    <%= event.address%>
+                        <br>
+                        <%= new Date(event.eventdate).toLocaleDateString('en-US', { month: 'short' , day: 'numeric' ,
+                            year: 'numeric' }) %>
+                            
+                </div>
+            </div>
+
+
+            <div class="summary-item">
+                <span class="summary-label">Name:</span>
+                <span class="summary-value">
+                    <%= user.name%>
+                </span>
+            </div>
+
+            <div class="summary-item">
+                <span class="summary-label">Email:</span>
+                <span class="summary-value">
+                    <%= user.email %>
+                </span>
+            </div>
+
+            <div class="summary-item">
+                <span class="summary-label">Quantity:</span>
+                <span class="summary-value">
+                    <%= quantity %>
+                </span>
+            </div>
+
+            <div class="summary-item">
+                <span class="summary-label">Total:</span>
+                <span class="summary-value">₹<%= ticket.totalprice %></span>
+            </div>
+    <h3 class="verify"> ✅ Verified by EventEase</h3>
+
+        </div>
+    </div>
+    <a href="/welcome_public" class="home-btn"><button>Home</button></a>
+</body>
+
+</html>

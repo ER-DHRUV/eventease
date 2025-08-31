@@ -1,0 +1,135 @@
+<% layout("layouts/boilerplate") %>
+  <style>
+    .menu-toggle {
+      display: none;
+    }
+  </style>
+  <link rel="stylesheet" href="/css/eventform.css">
+  <div class="eventform-page">
+    <div class="floating-elements"></div>
+    <div class="form-container">
+      <div class="form-header">
+        <h1>Create Your Event</h1>
+        <p>Bring your vision to life with EventEase</p>
+      </div>
+
+      <form action="/createEvent" method="post" enctype="multipart/form-data">
+        <div class="form-group">
+          <label for="eventname">Event Name</label>
+          <div class="input-wrapper">
+            <input type="text" id="eventname" name="eventname" placeholder="Enter your event name" required />
+            <div class="focus-border"></div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="address">Event Address</label>
+          <div class="input-wrapper">
+            <textarea id="address" name="address" placeholder="Enter the complete venue address" required></textarea>
+            <div class="focus-border"></div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="price">Ticket Price (₹)</label>
+            <div class="input-wrapper">
+              <input type="number" id="price" name="price" placeholder="0" min="0" required />
+              <div class="focus-border"></div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="available">Available Tickets</label>
+            <div class="input-wrapper">
+              <input type="number" id="available" name="available" placeholder="100" min="1" required />
+              <div class="focus-border"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="eventdate">Event Date</label>
+            <div class="input-wrapper">
+              <input type="date" id="eventdate" name="eventdate" required />
+              <div class="focus-border"></div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="category">Event Category</label>
+            <div class="input-wrapper">
+              <select id="category" name="category" required>
+                <option value="">Select a category</option>
+                <option value="sports-events">Sports Events</option>
+                <option value="tech-events">Tech Events</option>
+                <option value="cultural-events">Cultural Events</option>
+                <option value="music-events">Music Events</option>
+              </select>
+              <div class="focus-border"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="description">Event Description</label>
+          <div class="input-wrapper">
+            <textarea id="description" name="description" placeholder="Describe your event in detail..."
+              required></textarea>
+            <div class="focus-border"></div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="eventimage">Event Image</label>
+          <div class="file-input-wrapper">
+            <input type="file" id="eventimage" name="eventimage" />
+            <label for="eventimage" class="file-input-label">
+              <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17,8 12,3 7,8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              Choose Event Image
+            </label>
+          </div>
+        </div>
+
+        <button type="submit" class="submit-btn">Create Event</button>
+      </form>
+    </div>
+  </div>
+  <script src="/js/eventform.js"></script>
+  <script>
+    const navLinksContainer = document.getElementById('navLinks'); // <ul>
+
+    // Toggle nav menu
+    const navMenu = document.getElementById('nav-menu');
+    navMenu.addEventListener('click', function () {
+      navLinksContainer.classList.toggle('show'); // ✅ toggle on the <ul>
+
+      if (navLinksContainer.classList.contains('show')) {
+        menuToggle.style.display = 'none'; // Hide filter button
+      } else {
+        menuToggle.style.display = 'block'; // Show filter button
+      }
+    });
+
+
+    document.querySelector('.profile-icon').addEventListener('click', () => {
+      // alert('Profile menu would open here');
+      logoutOverlay.style.display = 'flex';
+
+    });
+    const logoutOverlay = document.getElementById('logoutOverlay');
+
+    // Close modal when clicking outside the modal box
+    logoutOverlay.addEventListener('click', (e) => {
+      if (e.target === logoutOverlay) {
+        logoutOverlay.style.display = 'none';
+      }
+    });
+
+  </script>

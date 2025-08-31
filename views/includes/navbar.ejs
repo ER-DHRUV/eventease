@@ -1,0 +1,110 @@
+<!-- Sidebar Overlay -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- Header -->
+<header class="header">
+    <div>
+        <div class="logo-section">
+            <div class="logo"></div>
+            <div class="logo-text">EventEase</div>
+        </div>
+        <div class="tagline">Smart Event Booking & Management with AI Recommendations</div>
+    </div>
+
+    <div class="profile-section">
+        <div class="profile-icon" title="Profile">👤</div>
+        <h4 class="username">
+            <%= user.name %>
+        </h4>
+    </div>
+    <div class="logout-modal-overlay" id="logoutOverlay">
+        <div class="logout-modal">
+            <p>Are you sure you want to logout?</p>
+            <a href="/logout" class="logout-link">Logout</a>
+        </div>
+    </div>
+
+
+</header>
+
+<!-- Navigation -->
+<nav class="nav-bar">
+    <div class="nav-left">
+        <button class="nav-menu" id="nav-menu">
+            ☰ Menu
+        </button>
+        <ul class="nav-links" id="navLinks">
+            <% if (user && user.category==="organizer" ) { %>
+                <li><a href="/welcome_organizer">Home</a></li>
+                <li><a href="/history_organizer">History</a></li>
+                <li><a href="/createEvent">Create Event</a></li>
+                <li><a href="#">Tickets</a></li>
+                <% } %>
+                    <% if (user && user.category==="public" ) { %>
+                        <li><a href="/welcome_public">Home</a></li>
+                        <li><a href="/history_public">History</a></li>
+                        <% } %>
+
+
+        </ul>
+    </div>
+    <button class="menu-toggle" id="menuToggle">
+        🔍 Filters
+    </button>
+</nav>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+    <section class="filter-section">
+        <div class="filter-header">
+            <h2 class="filter-title">Find Your Perfect Event</h2>
+            <button class="close-sidebar" id="closeSidebar">✕</button>
+        </div>
+        <div class="filter-controls">
+            <div class="filter-group">
+                <label for="category">Category</label>
+                <select id="category" class="filter-select">
+                    <option value="">All Categories</option>
+                    <option value="music">Music</option>
+                    <option value="sports">Sports</option>
+                    <option value="conference">Conference</option>
+                    <option value="workshop">Workshop</option>
+                    <option value="entertainment">Entertainment</option>
+                    <option value="networking">Networking</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="search">Search Events</label>
+                <input type="text" id="search" class="search-input" placeholder="Enter event name...">
+            </div>
+            <div class="filter-group">
+                <label for="location">Location</label>
+                <select id="location" class="filter-select">
+                    <option value="">All Locations</option>
+                    <option value="mumbai">Mumbai</option>
+                    <option value="ahmedabad">Ahmedabad</option>
+                    <option value="vadodara">Vadodara</option>
+                    <option value="chennai">Chennai</option>
+                    <option value="pune">Pune</option>
+                    <option value="delhi">Delhi</option>
+                    <option value="bangalore">Bangalore</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="priceRange">Price Range</label>
+                <div class="price-range-container">
+                    <input type="range" id="priceRange" class="price-slider" min="0" max="5000" value="5000" step="100">
+                    <div class="price-display">
+                        <span>₹0</span>
+                        <span class="current-price">Up to ₹5,000</span>
+                    </div>
+                </div>
+            </div>
+            <div class="filter-actions">
+                <button class="clear-filters-btn" id="clearFilters">
+                    Clear All
+                </button>
+            </div>
+        </div>
+    </section>
+</aside>

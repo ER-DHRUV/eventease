@@ -1,0 +1,455 @@
+<% layout("layouts/boilerplate") %>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .event-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            overflow: hidden;
+        }
+
+        .event-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .event-image-container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            overflow: hidden;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .event-image {
+            width: 100%;
+            height: 100%;
+            object-fit: inherit;
+            object-position: center center;
+            display: block;
+            transition: transform 0.3s ease;
+        }
+
+        .event-image:hover {
+            transform: scale(1.05);
+        }
+
+        /* Fallback gradient when image fails to load */
+        .event-image-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            z-index: -1;
+        }
+
+        .event-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+        }
+
+        .event-details {
+            padding: 30px;
+        }
+
+        .detail-item {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .detail-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+            transition: all 0.3s ease;
+        }
+
+        .icon-wrapper {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        .ticket-info {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+
+        .ticket-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .ticket-column {
+            flex: 1;
+            min-width: 200px;
+            text-align: center;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            transition: transform 0.3s ease;
+        }
+
+        .ticket-column:hover {
+            transform: scale(1.05);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .description-box {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .category-badge {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .buy-ticket-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            margin-top: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .buy-ticket-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .back-btn {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            border-radius: 8px;
+            color: white;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(108, 117, 125, 0.4);
+            color: white;
+            text-decoration: none;
+        }
+
+        .back-btn:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(108, 117, 125, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .event-image-container {
+                height: 200px;
+            }
+
+            .event-header {
+                padding: 20px;
+            }
+
+            .event-details {
+                padding: 20px;
+            }
+
+            .ticket-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .ticket-column {
+                min-width: 100%;
+            }
+
+            .icon-wrapper {
+                width: 35px;
+                height: 35px;
+            }
+        }
+
+        .review-section{
+            padding: 30px;
+        }
+
+        @media (max-width: 576px) {
+            .event-image-container {
+                height: 180px;
+            }
+
+            .detail-item {
+                padding: 12px;
+            }
+        }
+    </style>
+
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-10">
+                <!-- Back Button -->
+                
+                                <div class="event-card">
+                                    <!-- Event Image -->
+                                    <div class="event-image-container">
+                                        <img src="<%= event.eventimage %>" alt="event image" class="event-image"
+                                            onerror="this.style.display='none'">
+                                    </div>
+
+                                    <!-- Event Header -->
+                                    <div class="event-header text-center">
+                                        <h1 class="display-5 fw-bold mb-3">
+                                            <%= event.eventname %>
+                                        </h1>
+                                        <div class="category-badge d-inline-block mb-3">
+                                            <i class="fas fa-microchip me-2"></i>
+                                            <%= event.category %>
+                                        </div>
+                                    </div>
+
+                                    <!-- Event Details -->
+                                    <div class="event-details">
+                                        <div class="row">
+                                            <!-- Location -->
+                                            <div class="col-md-6 mb-4">
+                                                <div class="detail-item d-flex align-items-center">
+                                                    <div class="icon-wrapper">
+                                                        <i class="fas fa-map-marker-alt text-white"></i>
+                                                    </div>
+                                                    <div>
+                                                        <h6 class="text-muted mb-1">Location</h6>
+                                                        <p class="mb-0 fw-semibold">
+                                                            <%= event.address %>
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Date & Time -->
+                                            <div class="col-md-6 mb-4">
+                                                <div class="detail-item d-flex align-items-center">
+                                                    <div class="icon-wrapper">
+                                                        <i class="fas fa-calendar-alt text-white"></i>
+                                                    </div>
+                                                    <div>
+                                                        <h6 class="text-muted mb-1">Date & Time</h6>
+                                                        <p class="mb-0 fw-semibold">
+                                                            <%= new Date(event.eventdate).toLocaleDateString('en-US', {
+                                                                month: 'short' , day: 'numeric' , year: 'numeric' }) %>
+                                                                <br>
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Ticket Information -->
+                                            <div class="col-12">
+                                                <div class="ticket-info">
+                                                    <div class="ticket-container">
+                                                        <div class="ticket-column">
+                                                            <h5><i class="fas fa-ticket-alt me-2"></i>Ticket Price</h5>
+                                                            <h3 class="fw-bold">₹<%= event.price %>
+                                                            </h3>
+                                                            <small>Early Bird Price</small>
+                                                        </div>
+                                                        <div class="ticket-column">
+                                                            <h5><i class="fas fa-users me-2"></i>Available Tickets</h5>
+                                                            <h3 class="fw-bold">
+                                                                <%= event.available %>
+                                                            </h3>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Event Description -->
+                                        <div class="mt-4">
+                                            <h4 class="mb-3"><i class="fas fa-align-left me-2 text-primary"></i>Event
+                                                Description</h4>
+                                            <div class="description-box">
+                                                <p>
+                                                    <%= event.description %>
+                                                </p>
+                                                <% if (user.category==="organizer" ) { %>
+                                                    <form action="/<%=event._id%>/edit_event" method="get">
+                                                        <button class="btn buy-ticket-btn text-white w-100">
+                                                            <i class="fas fa-shopping-cart me-2"></i> Edit
+                                                        </button>
+                                                    </form>
+                                                    <form action="/welcome/<%=event._id%>?_method=delete" method="post">
+                                                        <button class="btn buy-ticket-btn text-white w-100">
+                                                            <i class="fas fa-shopping-cart me-2"></i> Delete
+                                                    </form>
+                                                    <% } %>
+                                                        <% if (user.category==="public" ) { %>
+                                                            <form action="/ticket/<%= event._id %>">
+                                                                </button><button
+                                                                    class="btn buy-ticket-btn text-white w-100">
+                                                                    <i class="fas fa-shopping-cart me-2"></i>Buy Tickets
+                                                                    Now
+                                                                </button>
+                                                            </form>
+                                                            <% } %>
+                                            </div>
+                                        </div>
+
+                                        <!-- Additional Info -->
+                                        <div class="row mt-4">
+                                            <div class="col-md-6">
+                                                <div class="detail-item">
+                                                    <h6><i class="fas fa-info-circle me-2 text-primary"></i>Additional
+                                                        Information</h6>
+
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="detail-item">
+                                                    <h6><i class="fas fa-share-alt me-2 text-primary"></i>Share This
+                                                        Event</h6>
+                                                    <div class="d-flex gap-2 mt-2">
+                                                        <button class="btn btn-outline-primary btn-sm">
+                                                            <i class="fab fa-facebook-f"></i>
+                                                        </button>
+                                                        <button class="btn btn-outline-info btn-sm">
+                                                            <i class="fab fa-twitter"></i>
+                                                        </button>
+                                                        <button class="btn btn-outline-danger btn-sm">
+                                                            <i class="fab fa-instagram"></i>
+                                                        </button>
+                                                        <button class="btn btn-outline-success btn-sm">
+                                                            <i class="fab fa-whatsapp"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                     <div class="review-section">               
+                    <% if (user) { %>
+                        <hr>
+                        <h4>Leave a Review</h4>
+                        <form action="/event/<%= event._id %>/reviews" method="post" novalidate
+                            class="needs-validation">
+
+                            <div class="mb-3 mt-3">
+                                <label for="rating" class="form-lable">Rating</label>
+                                <fieldset class="starability-slot">
+
+
+                                    <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]"
+                                        value="1" checked aria-label="No rating." />
+                                    <input type="radio" id="first-rate1" name="review[rating]" value="1" />
+                                    <label for="first-rate1" title="Terrible">1 star</label>
+                                    <input type="radio" id="first-rate2" name="review[rating]" value="2" />
+                                    <label for="first-rate2" title="Not good">2 stars</label>
+                                    <input type="radio" id="first-rate3" name="review[rating]" value="3" />
+                                    <label for="first-rate3" title="Average">3 stars</label>
+                                    <input type="radio" id="first-rate4" name="review[rating]" value="4" />
+                                    <label for="first-rate4" title="Very good">4 stars</label>
+                                    <input type="radio" id="first-rate5" name="review[rating]" value="5" />
+                                    <label for="first-rate5" title="Amazing">5 stars</label>
+                                </fieldset>
+                            </div>
+                            <div class="mb-3 mt-3">
+                                <label for="comment" class="form-lable">Comments</label>
+                                <textarea name="review[comment]" id="comment" cols="30" rows="5" class="form-control"
+                                    required></textarea>
+                                <div class="invalid-feedback">
+                                    Please Submit some comments for review.
+                                </div>
+                            </div>
+                            <button class="btn btn-outline-dark ">Submit</button>
+
+                        </form>
+                        <hr>
+                        <% } %>
+
+                            <% if (event.reviews.length> 0) { %>
+
+
+                                <div class="row">
+                                    <p>
+                                        <b>
+                                            All Reviews
+                                        </b>
+                                    </p>
+                                    <% for( review of event.reviews ) { %>
+                                        <div class="card col-5 ms-3 mb-3">
+                                            <div class="card-body">
+                                                <h5 class="card-title">@<%=review.author.name%>
+                                                </h5>
+                                                <p class="starability-result card-text"
+                                                    data-rating="<%=review.rating %>">
+
+                                                </p>
+
+                                                <p class="card-text">
+                                                    <%= review.comment%>
+                                                </p>
+
+
+                                                <form
+                                                    action="/event/<%= event._id %>/reviews/<%= review._id %>?_method=Delete"
+                                                    class="mb-3" method="post">
+                                                    <button class="btn btr-sm btn-dark">Delete</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                        <% } %>
+                                </div>
+                                <% } %>
+                            </div>
+                                </div>
+                                <div class="col-8 offset-3 mb-3">
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    

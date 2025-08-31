@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/css/admin.css">
+    <title>Admin Dashboard - EventEase</title>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="logo-section">
+            <div class="logo"></div>
+            <div>
+                <div class="logo-text">EventEase</div>
+                <div class="tagline">Admin Dashboard</div>
+            </div>
+            <span class="admin-badge">ADMIN</span>
+        </div>
+        
+        <div class="profile-section">
+            <div class="user-profile">
+                <span class="username">Admin User</span>
+            </div>
+            <a href="/logout" class="logout-link">Logout</a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Dashboard Header -->
+        <div class="dashboard-header">
+            <h1 class="dashboard-title">Admin Dashboard</h1>
+            <p class="dashboard-subtitle">Monitor and manage event requests</p>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="stats-grid">
+            <div class="stat-card total">
+                <div class="stat-icon">📊</div>
+                <div class="stat-number">
+                     <%= allevent ? allevent.length : 0 %>
+                </div>
+                <div class="stat-label">Total Events</div>
+            </div>
+            
+            <div class="stat-card pending">
+                <div class="stat-icon">⏳</div>
+                <div class="stat-number"> 
+                    <%= allevent ? allevent.filter(e => !e.authorization).length : 0 %>
+                </div>
+                <div class="stat-label">Pending Approval</div>
+            </div>
+            
+            <div class="stat-card approved">
+                <div class="stat-icon">✅</div>
+                <div class="stat-number"> 
+                    <%= allevent ? allevent.filter(e => e.authorization).length : 0 %>
+                </div>
+                <div class="stat-label">Approved Events</div>
+            </div>
+        </div>
+
+        <!-- Event Requests Section -->
+        <div class="requests-section">
+            <div class="requests-header">
+                <h2 class="requests-title">Event Requests</h2>
+                <div class="filter-tabs">
+                    <button class="filter-tab active" onclick="filterRequests('all')">All</button>
+                    <button class="filter-tab" onclick="filterRequests('pending')">Pending</button>
+                    <button class="filter-tab" onclick="filterRequests('approved')">Approved</button>
+                </div>
+            </div>
+            
+            <div class="requests-list" id="requestsList">
+                <% if (allevent && allevent.length > 0) { %>
+                    <% allevent.forEach(event => { %>
+                        <div class="request-item" data-status="<%= event.authorization ? 'approved' : 'pending' %>">
+                            <div class="request-header">
+                                <div>
+                                    <div class="request-title"><%= event.eventname %></div>
+                                    <div class="request-organizer">by <%= event.createrid ? event.createrid.name || 'Unknown' : 'Unknown' %></div>
+                                </div>
+                                <div class="request-status status-<%= event.authorization ? 'approved' : 'pending' %>">
+                                    <%= event.authorization ? 'Approved' : 'Pending' %>
+                                </div>
+                                <div class="request-visibility status-<%= event.visibility ? 'visible' : 'hidden' %>">
+                                    <%= event.visibility ? 'Visible' : 'Hidden' %>
+                                </div>
+                            </div>
+                            
+                            <div class="request-details">
+                                <div class="detail-item">
+                                    <span class="detail-icon">📅</span>
+                                    <span><%= new Date(event.eventdate).toLocaleDateString() %></span>
+                                </div>
+                                
+                                <div class="detail-item">
+                                    <span class="detail-icon">📍</span>
+                                    <span><%= event.address %></span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-icon">💰</span>
+                                    <span>$<%= event.price %></span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-icon">🎫</span>
+                                    <span><%= event.available %> available</span>
+                                </div>
+                            </div>
+                            
+                            <div class="request-actions">
+                                <button class="action-btn view-btn" onclick="viewEventDetails('<%= event._id %>')">
+                                    View Details
+                                </button>
+                                <% if (!event.authorization) { %>
+                                    <button class="action-btn approve-btn" onclick="approveRequest('<%= event._id %>')">
+                                        Approve
+                                    </button>
+                                    <button class="action-btn reject-btn" onclick="rejectRequest('<%= event._id %>')">
+                                        Reject
+                                    </button>
+                                <% } %>
+                                <% if (!event.visibility) { %>
+                                    <button class="action-btn restore-btn" onclick="restoreEvent('<%= event._id %>')">
+                                        Restore
+                                    </button>
+                                <% } %>
+                            </div>
+                        </div>
+                    <% }) %>
+                <% } else { %>
+                    <div class="empty-state">
+                        <div class="empty-icon">📭</div>
+                        <h3>No events found</h3>
+                        <p>There are no events to display.</p>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </main>
+
+    <!-- Event Details Modal -->
+    <div class="modal-overlay" id="eventModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Event Details</h3>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-content" id="modalContent">
+                <!-- Event details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Pass server data to JavaScript
+        const eventRequests = <%- JSON.stringify(allevent || []) %>;
+
+
+
+
+        console.log('Event requests loaded:', eventRequests);
+        
+        let currentFilter = 'all';
+
+        // Initialize dashboard
+        function initializeDashboard() {
+            displayRequests();
+        }
+
+        // Display requests based on current filter
+        function displayRequests() {
+            const requestItems = document.querySelectorAll('.request-item');
+            
+            requestItems.forEach(item => {
+                const status = item.getAttribute('data-status');
+                if (currentFilter === 'all' || status === currentFilter) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+
+            // Check if any items are visible
+            const visibleItems = document.querySelectorAll('.request-item[style="display: block"], .request-item:not([style])');
+            const requestsList = document.getElementById('requestsList');
+            
+            if (currentFilter !== 'all' && visibleItems.length === 0) {
+                const emptyState = document.createElement('div');
+                emptyState.className = 'empty-state';
+                emptyState.innerHTML = `
+                    <div class="empty-icon">📭</div>
+                    <h3>No requests found</h3>
+                    <p>There are no ${currentFilter} event requests to display.</p>
+                `;
+                
+                // Remove existing empty state
+                const existingEmpty = requestsList.querySelector('.empty-state');
+                if (existingEmpty) existingEmpty.remove();
+                
+                // Add new empty state if no visible items
+                if (document.querySelectorAll('.request-item[style*="block"]').length === 0) {
+                    requestsList.appendChild(emptyState);
+                }
+            } else {
+                // Remove empty state if items are visible
+                const existingEmpty = requestsList.querySelector('.empty-state');
+                if (existingEmpty) existingEmpty.remove();
+            }
+        }
+
+        // Filter requests
+        function filterRequests(filter) {
+            currentFilter = filter;
+            
+            // Update active tab
+            document.querySelectorAll('.filter-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            displayRequests();
+        }
+
+        // Approve request
+        async function approveRequest(requestId) {
+            console.log('Approving request:', requestId);
+            try {
+                const response = await fetch(`/${requestId}/approve`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                console.log('Response status:', response.status);
+                console.log('Response ok:', response.ok);
+
+                if (response.ok) {
+                    const result = await response.json();
+                    console.log('Approval result:', result);
+                    showNotification('Event approved successfully!', 'success');
+                    // Refresh page or update UI
+                    setTimeout(() => window.location.reload(), 1000);
+                } else {
+                    const errorData = await response.json();
+                    console.error('Error response:', errorData);
+                    throw new Error(errorData.error || 'Failed to approve event');
+                }
+            } catch (error) {
+                console.error('Error approving request:', error);
+                showNotification('Failed to approve event. Please try again.', 'error');
+            }
+        }
+
+        // Reject request
+        async function rejectRequest(requestId) {
+            try {
+                const response = await fetch(`/${requestId}/reject`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    showNotification('Event rejected successfully!', 'warning');
+                    // Refresh page or update UI
+                    setTimeout(() => window.location.reload(), 1000);
+                } else {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'Failed to reject event');
+                }
+            } catch (error) {
+                console.error('Error rejecting request:', error);
+                showNotification('Failed to reject event. Please try again.', 'error');
+            }
+        }
+
+        // Restore hidden event
+        async function restoreEvent(requestId) {
+            try {
+                const response = await fetch(`/${requestId}/restore`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    showNotification('Event restored successfully!', 'success');
+                    // Refresh page or update UI
+                    setTimeout(() => window.location.reload(), 1000);
+                } else {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'Failed to restore event');
+                }
+            } catch (error) {
+                console.error('Error restoring event:', error);
+                showNotification('Failed to restore event. Please try again.', 'error');
+            }
+        }
+
+        // View event details
+        function viewEventDetails(requestId) {
+            const request = eventRequests.find(req => req._id === requestId);
+            if (request) {
+                document.getElementById('modalTitle').textContent = request.eventname;
+                document.getElementById('modalContent').innerHTML = `
+                    <div style="display: grid; gap: 1rem;">
+                        <div><strong>Organizer:</strong> ${request.createrid ? (request.createrid.name || 'Unknown') : 'Unknown'}</div>
+                        <div><strong>Date:</strong> ${new Date(request.eventdate).toLocaleDateString()}</div>
+                        <div><strong>Location:</strong> ${request.address}</div>
+                        <div><strong>Price:</strong> $${request.price}</div>
+                        <div><strong>Available Tickets:</strong> ${request.available}</div>
+                        <div><strong>Category:</strong> ${request.category || 'N/A'}</div>
+                        <div><strong>Status:</strong> <span class="request-status status-${request.authorization ? 'approved' : 'pending'}">${request.authorization ? 'Approved' : 'Pending'}</span></div>
+                        <div><strong>Description:</strong><br>${request.description || 'No description provided'}</div>
+                        ${!request.authorization ? `
+                            <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                                <button class="action-btn approve-btn" onclick="approveRequest('${request._id}'); closeModal();">
+                                    Approve Event
+                                </button>
+                                <button class="action-btn reject-btn" onclick="rejectRequest('${request._id}'); closeModal();">
+                                    Reject Event
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+                document.getElementById('eventModal').classList.add('active');
+            }
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('eventModal').classList.remove('active');
+        }
+
+        // Show notification
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'success' ? '#4CAF50' : type === 'warning' ? '#f59e0b' : '#ef4444'};
+                color: white;
+                padding: 1rem 2rem;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+                z-index: 9999;
+                font-weight: 500;
+                transition: all 0.3s ease;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('eventModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Initialize dashboard when page loads
+        document.addEventListener('DOMContentLoaded', initializeDashboard);
+    </script>
+</body>
+</html>

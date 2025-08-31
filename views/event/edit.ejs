@@ -1,0 +1,115 @@
+<% layout("layouts/boilerplate") %>
+    <link rel="stylesheet" href="/css/eventform.css">
+    <style>
+        .menu-toggle{
+          display: none;
+        }
+      </style>
+    <div class="eventform-page">
+ 
+
+        <div class="floating-elements"></div>
+        <div class="form-container">
+            <div class="form-header">
+                <h1>Create Your Event</h1>
+                <p>Bring your vision to life with EventEase</p>
+            </div>
+
+            <form action="/welcome/<%=event._id %>?_method=put" method="post" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="eventname">Event Name</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="eventname" name="eventname" value="<%= event.eventname %>"
+                            required />
+                        <div class="focus-border"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="address">Event Address</label>
+                    <div class="input-wrapper">
+                        <textarea id="address" name="address" required><%= event.address %></textarea>
+                        <div class="focus-border"></div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="price">Ticket Price (₹)</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="price" name="price" value="<%= event.price %>" min="0"
+                                required />
+                            <div class="focus-border"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="available">Available Tickets</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="available" name="available" value="<%= event.available %>"
+                                min="1" required />
+                            <div class="focus-border"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="eventdate">Event Date</label>
+                        <div class="input-wrapper">
+                            <input type="date" id="eventdate" name="eventdate"
+                                value="<%= event.eventdate ? event.eventdate.toISOString().slice(0,10) : '' %>"
+                                required />
+                            <div class="focus-border"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">Event Category</label>
+                        <div class="input-wrapper">
+                            <select id="category" name="category" required>
+                                <option value="">Select a category</option>
+                                <option value="sports-events" <%=event.category==="sports-events" ? "selected" : "" %>
+                                    >Sports Events</option>
+                                <option value="tech-events" <%=event.category==="tech-events" ? "selected" : "" %>>Tech
+                                    Events</option>
+                                <option value="cultural-events" <%=event.category==="cultural-events" ? "selected" : ""
+                                    %>>Cultural Events</option>
+                                <option value="music-events" <%=event.category==="music-events" ? "selected" : "" %>
+                                    >Music Events</option>
+                            </select>
+                            <div class="focus-border"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Event Description</label>
+                    <div class="input-wrapper">
+                        <textarea id="description" name="description" 
+                            required><%= event.description%></textarea>
+                        <div class="focus-border"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="eventimage">Event Image</label>
+                    <div class="file-input-wrapper">
+                        <input type="file" id="eventimage" name="eventimage" />
+                        <label for="eventimage" class="file-input-label">
+                            <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17,8 12,3 7,8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                            Choose Event Image
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn">Edit Event</button>
+            </form>
+        </div>
+    </div>
+    <script src="/js/eventform.js"></script>

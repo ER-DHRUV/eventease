@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AI Chatbot — Demo</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="navbar"></div>
+<script>
+  fetch('/includes/boilerplate.ejs')
+    .then(res => res.text())
+    .then(html => {
+      document.getElementById('navbar').innerHTML = html;
+    });
+</script>
+  <main class="chat-app">
+    <header class="header">
+      <h1>AI Chatbot</h1>
+      <p class="sub">EventEase Customer Support</p>
+    </header>
+
+    <section id="chat" class="chat-window"></section>
+
+    <form id="chat-form" class="input-area" autocomplete="off">
+      <input id="input" type="text" placeholder="Say something..." required />
+      <button type="submit">Send</button>
+    </form>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
